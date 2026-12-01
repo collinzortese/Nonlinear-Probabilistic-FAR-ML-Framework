@@ -12,8 +12,8 @@ hourly temperatures during a day).
   calibration segment.
 - Linear FAR and persistence benchmarks evaluated on the same one-step-ahead
   forecasts.
-- Mean absolute error, root mean squared error, interval coverage, interval
-  width, and lagged curve correlations.
+- Mean absolute error, root mean squared error, average and minimum grid-point
+  interval coverage, interval width, and lagged curve correlations.
 - A reproducible synthetic temperature example to exercise the full workflow.
 
 The intervals are residual-based pointwise intervals, not a full predictive

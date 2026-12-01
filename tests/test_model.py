@@ -44,6 +44,20 @@ class FunctionalModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             model.predict(temperature_curves()[:2], level=1)
 
+    def test_interval_width_is_calibrated_per_grid_point(self):
+        rng = np.random.default_rng(9)
+        time = np.arange(100)
+        curves = np.column_stack(
+            (
+                12 + np.sin(time / 8) + rng.normal(0, 0.1, len(time)),
+                4 + rng.normal(0, 5, len(time)),
+            )
+        )
+        model = KernelFunctionalAR().fit(curves[:80])
+        _, lower, upper = model.predict(curves[:80])
+
+        self.assertGreater((upper - lower)[1], (upper - lower)[0])
+
     def test_linear_and_persistence_baselines_return_curve_shapes(self):
         curves = temperature_curves()
         history = curves[:35]
@@ -60,6 +74,8 @@ class FunctionalModelTests(unittest.TestCase):
             self.assertGreaterEqual(results[name]["rmse"], 0)
         self.assertGreaterEqual(results["nonlinear_far"]["interval_coverage"], 0)
         self.assertLessEqual(results["nonlinear_far"]["interval_coverage"], 1)
+        self.assertGreaterEqual(results["nonlinear_far"]["minimum_grid_coverage"], 0)
+        self.assertLessEqual(results["nonlinear_far"]["minimum_grid_coverage"], 1)
         self.assertGreater(results["nonlinear_far"]["mean_interval_width"], 0)
 
     def test_temporal_dependence_is_bounded_and_lagged(self):

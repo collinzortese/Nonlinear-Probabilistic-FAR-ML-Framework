@@ -106,7 +106,7 @@ class KernelFunctionalAR:
         self.regressor_ = _KernelRegressor(self.alpha, "rbf", self.bandwidth)
         self.regressor_.fit(features[:split], targets[:split])
         calibration_predictions = self.regressor_.predict(features[split:])
-        self.calibration_residuals_ = np.abs(targets[split:] - calibration_predictions).ravel()
+        self.calibration_residuals_ = np.abs(targets[split:] - calibration_predictions)
         return self
 
     def predict(self, history: np.ndarray, level: float = 0.9) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -121,7 +121,7 @@ class KernelFunctionalAR:
             raise ValueError("history must contain at least lag_order curves")
         feature = values[-self.lag_order :].reshape(1, -1)
         mean = self.regressor_.predict(feature)[0]
-        radius = float(np.quantile(self.calibration_residuals_, level))
+        radius = np.quantile(self.calibration_residuals_, level, axis=0)
         return mean, mean - radius, mean + radius
 
 
@@ -225,11 +225,15 @@ def evaluate_forecasts(
     }
     lower_array = np.asarray(lower_bounds)
     upper_array = np.asarray(upper_bounds)
+    grid_coverages = np.mean(
+        (actual_values >= lower_array) & (actual_values <= upper_array), axis=0
+    )
     results["nonlinear_far"].update(
         {
             "interval_coverage": float(
-                np.mean((actual_values >= lower_array) & (actual_values <= upper_array))
+                np.mean(grid_coverages)
             ),
+            "minimum_grid_coverage": float(np.min(grid_coverages)),
             "mean_interval_width": float(np.mean(upper_array - lower_array)),
         }
     )
