@@ -1,0 +1,60 @@
+seed: 42
+
+data:
+  source: data/raw/demo_panel.csv
+  timestamp_col: timestamp
+  value_col: demand_mw
+  frequency: 1h
+  curve_period: 1D
+  domain: [0, 24]
+  missing_policy: interpolate_short
+  min_completeness: 0.95
+  max_gap: 2
+  drop_incomplete: false
+
+smoothing:
+  method: bspline
+  n_basis: 12
+  smoothing_parameter: 0.01
+  degree: 3
+
+fpca:
+  n_components: 5
+  fve: 0.95
+
+splits:
+  initial_train: 240
+  validation_size: 40
+  horizon: 1
+  step: 14
+  mode: expanding
+  refit_every: 42
+
+evaluation:
+  n_samples: 250
+  quantiles: [0.025, 0.1, 0.5, 0.9, 0.975]
+
+models:
+  - name: far1
+    type: far
+    params:
+      lag: 1
+      alpha: 0.1
+  - name: prob_mlp
+    type: neural
+    params:
+      encoder: mlp
+      lag: 7
+      hidden_size: 32
+      num_layers: 2
+      dropout: 0.1
+      learning_rate: 0.001
+      weight_decay: 0.0001
+      batch_size: 64
+      epochs: 60
+      patience: 12
+      val_fraction: 0.2
+      seed: 42
+
+output:
+  directory: results/runs/prob_neural

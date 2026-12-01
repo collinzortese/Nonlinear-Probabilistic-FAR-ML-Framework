@@ -1,0 +1,4 @@
+name: naive_weekly
+type: naive
+params:
+  seasonal_lag: 7

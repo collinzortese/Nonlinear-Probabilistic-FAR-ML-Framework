@@ -1,0 +1,11 @@
+name: electricity_demand
+source: data/raw/demo_panel.csv
+timestamp_col: timestamp
+value_col: demand_mw
+frequency: 1h
+curve_period: 1D
+domain: [0, 24]
+missing_policy: interpolate_short
+min_completeness: 0.95
+max_gap: 2
+drop_incomplete: false

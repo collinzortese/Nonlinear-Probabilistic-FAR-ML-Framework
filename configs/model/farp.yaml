@@ -1,0 +1,5 @@
+name: far7
+type: far
+params:
+  lag: 7
+  alpha: 0.1

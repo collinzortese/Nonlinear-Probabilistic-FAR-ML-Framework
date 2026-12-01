@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "functional-ts-mlfar"
+version = "0.1.0"
+description = "Leakage-safe probabilistic functional time-series forecasting framework"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "numpy>=1.26,<3",
+  "pandas>=2.1,<3",
+  "PyYAML>=6.0,<7",
+  "scipy>=1.11,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<10",
+  "pytest-cov>=5,<8",
+  "ruff>=0.6,<1",
+]
+neural = [
+  "torch>=2.2,<3; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+  "torch==2.2.2; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "numpy>=1.26,<2; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
+functional = ["scikit-fda>=0.9,<1"]
+tracking = ["mlflow>=2.12,<4"]
+tuning = ["optuna>=3.6,<5"]
+all = [
+  "torch>=2.2,<3; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+  "torch==2.2.2; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "numpy>=1.26,<2; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+  "scikit-fda>=0.9,<1",
+  "mlflow>=2.12,<4",
+  "optuna>=3.6,<5",
+]
+
+[project.scripts]
+mlfar = "functional_mlfar.cli:main"
+
+[project.urls]
+Documentation = "https://github.com/example/functional-ts-mlfar#readme"
+Repository = "https://github.com/example/functional-ts-mlfar"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+pythonpath = ["src"]
+filterwarnings = ["error::RuntimeWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.coverage.run]
+source = ["functional_mlfar"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

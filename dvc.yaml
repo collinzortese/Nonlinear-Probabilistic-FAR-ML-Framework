@@ -1,0 +1,27 @@
+stages:
+  demo_data:
+    cmd: uv run mlfar generate-demo --output data/raw/demo_panel.csv
+    deps:
+      - src/functional_mlfar/utils/demo.py
+    outs:
+      - data/raw/demo_panel.csv
+
+  validate:
+    cmd: uv run mlfar validate --config configs/experiment/quickstart.yaml --output results/tables/data_quality_summary.json
+    deps:
+      - configs/experiment/quickstart.yaml
+      - data/raw/demo_panel.csv
+      - src/functional_mlfar/data
+    outs:
+      - results/tables/data_quality_summary.json:
+          cache: false
+
+  experiment:
+    cmd: uv run mlfar run --config configs/experiment/quickstart.yaml
+    deps:
+      - configs/experiment/quickstart.yaml
+      - data/raw/demo_panel.csv
+      - src/functional_mlfar
+    outs:
+      - results/runs/quickstart:
+          cache: false
